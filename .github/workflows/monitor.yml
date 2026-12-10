@@ -10,10 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - run: pip install requests openai
       - uses: actions/cache/restore@v4
-        with: { path: agent_state.json, key: state-${{ github.run_id }}, restore-keys: state- }
+        with:
+          path: agent_state.json
+          key: state-${{ github.run_id }}
+          restore-keys: state-
       - run: python karaji_agent.py check
         env:
           SHOP_URL: https://karajimarket.ir
@@ -26,5 +30,7 @@ jobs:
           ALERT_API: https://api.telegram.org
       - uses: actions/cache/save@v4
         if: always()
-        with: { path: agent_state.json, key: state-${{ github.run_id }} }
-        
+        with:
+          path: agent_state.json
+          key: state-${{ github.run_id }}
+          
