@@ -1,0 +1,29 @@
+name: karaji-monitor
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests openai
+      - uses: actions/cache/restore@v4
+        with: { path: agent_state.json, key: state-${{ github.run_id }}, restore-keys: state- }
+      - run: python karaji_agent.py check
+        env:
+          SHOP_URL: https://karajimarket.ir
+          MIXIN_API_KEY: ${{ secrets.MIXIN_API_KEY }}
+          LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+          LLM_MODEL: gemini-2.5-flash
+          ALERT_TOKEN: ${{ secrets.BALE_BOT_TOKEN }}
+          ALERT_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
+          ALERT_API: https://tapi.bale.ai
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: agent_state.json, key: state-${{ github.run_id }} }
